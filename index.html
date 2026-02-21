@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendário 2026</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f4f4;}
+
+        .mes{
+            background-color: rgb(255, 255, 255);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1)
+        }
+        .meses-grid{
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .dias-grid{
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            place-items: center;
+            gap: 10;
+            font-size: 0.8em;
+        }
+        .dayWork{
+            background-color: #e6ffef;
+            border-radius: 13px;
+            border: 1px solid #2fdd80;
+            height: 26px;
+            width: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .dayWork:hover{
+            background-color: #e4e4e4;
+            /* border: 1px solid #2fdd80; */
+        }
+        .dayFree:hover{
+            background-color: #e4e4e4;
+            /* border: 1px solid #2fdd80; */
+        }
+        .toDay:hover{
+            background-color: #e4e4e4;
+            /* border: 1px solid #2fdd80; */
+        }
+        .dayFree{
+            background-color: #ffffff;
+            border-radius: 13px;
+            border: 1px solid rgb(255, 255, 255);
+            height: 26px;
+            width: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .dayNull{
+            background-color: #ffffff;
+            border-radius: 13px;
+            border: 1px solid rgb(255, 255, 255);
+            height: 26px;
+            width: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .toDay{
+            background-color: #2fdd80;
+            border-radius: 13px;
+            border: 1px solid #2fdd80;
+            height: 26px;
+            width: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .diaSemana{
+            color: #999;
+            font-weight: bold;
+            font-size: 14px;
+            height: 26px;
+            width: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .nomeMes{
+            color: #2fdd80;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 10px 5px;
+        }
+        .quadro{
+            /* background-color: #e8e8e8;
+            border: 1px solid rgb(169, 169, 169); */
+            height: 26px;
+            width: 26px;
+            padding: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #calendario{
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        
+    </style>
+</head>
+<body>
+
+    <h1>Calendário 2026</h1>
+    <input type="number" id="dias-trabalho" placeholder="Dias de trabalho" value=3>
+    <input type="number" id="dias-folga" placeholder="Dias de folga" value=6>
+    <input type="date" id="dataBase" name="nascimento" value="2026-02-19" min="1920-01-01">
+    <button onclick=atualizarVariaveis()>GERAR</button>
+    </br>
+    </br>
+
+    <div id="calendario" class="calendario-anual meses-grid"></div>
+    
+
+    <script>
+        const container = document.getElementById('calendario');
+        const nomeMeses = ['Janeiro', 'Fevereiro', 'Março', 'Abril','Maio', 'Junho', 'Julho', 'Agosto','Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+        const diasSemana = ["D", "S", "T", "Q", "Q", "S", "S"];
+        let dataBase = new Date("2026-02-19")
+        let ano = dataBase.getFullYear()
+        let meses = new Array()
+        let quantUltimoDiaMes = new Date(ano, 0+2, 0).getDate()
+
+        const dataAtual = new Date("2026-02-21")
+        // const dataBase = new Date("2026-02-19")
+        const primeiroDiaDoAno = new Date("2026-01-01")
+
+        //Variáveis da escala
+        let diasDeTrabalho = 3
+        let diasDeFolga = 6
+        let diasEscala = diasDeTrabalho + diasDeFolga
+        let diaMarcador = 1
+
+        function atualizarVariaveis() {
+            diasDeTrabalho = Number(document.getElementById('dias-trabalho').value);
+            diasDeFolga = Number(document.getElementById('dias-folga').value);
+            dataBase = new Date(document.getElementById('dataBase').value);
+            diasEscala = diasDeTrabalho + diasDeFolga
+            alert(dataBase)
+            // alert("Trabalho: "+diasDeTrabalho + "  <>  diasDeFolga: " + diasDeFolga + "  <>  diasEscala: " + diasEscala)
+            container.innerHTML = ""
+
+            gerarCalendario()
+        }
+
+        function gerarCalendario() {
+            
+            //Montar Array de de meses com os dias
+            for (let m=0; m<12; m++){
+                let mes = []
+                for (let d = 1; d <= new Date(ano, m+1, 0).getDate(); d++) {
+                    mes[mes.length] = new Date(ano, m, d)
+                    // mes[mes.length] = `${d}/${m+1}`
+                }
+                meses[meses.length] = mes
+            }
+
+            //Montar a estruturas dos meses com os dias e as semanas
+            for (let m=0; m<12;m++){
+                let mesHtml = `<div id="mes" class="mes">`
+                let tituloMesHtml = `<div class="nomeMes">${nomeMeses[m]}</div>`
+                let gradeDoMes = `<div class="dias-grid">`
+                diasSemana.forEach(item => gradeDoMes+=`<div class="quadro diaSemana"><div class="diaSemana">${item}</div></div>`)
+
+                for(i=0; i<meses[m][0].getDay(); i++){
+                    gradeDoMes += `<div class="quadro"><div class="dayNull"></div></div>`
+                }
+                for (let d=1; d <= meses[m].length; d++){
+                    gradeDoMes += `<div class="quadro"><div class="dia">${d}</div></div>`
+                }
+                mesHtml += `${tituloMesHtml}${gradeDoMes}</div></div>`
+                container.innerHTML += `${mesHtml}`
+            }
+
+            //Colorir os dias
+            const diasDoAno = document.querySelectorAll('.dia');
+
+            
+
+            let diferencaDiasBaselPrimeiro = Math.floor((dataBase - primeiroDiaDoAno)/(1000*60*60*24))
+            let restoDaDiferenca = diferencaDiasBaselPrimeiro%diasEscala
+
+            let diferencaDiasAtualPrimeiro = Math.floor((dataAtual - primeiroDiaDoAno)/(1000*60*60*24))
+            
+            diaMarcador = diasEscala-restoDaDiferenca
+
+            for(let i=0; i<diasDoAno.length; i++){
+                console.log(diaMarcador+" = "+diasDeTrabalho)
+
+                if(diaMarcador >= diasEscala){
+                    diaMarcador = 0
+                }
+
+                if(diferencaDiasAtualPrimeiro == i){
+                    diasDoAno[i].classList.add('toDay');
+                }else if(diaMarcador<diasDeTrabalho){
+                    diasDoAno[i].classList.add('dayWork');
+                }else{
+                    diasDoAno[i].classList.add('dayFree');
+                }
+
+                diaMarcador++
+            }
+        }
+
+        gerarCalendario()
+
+    </script>
+</body>
+</html>
